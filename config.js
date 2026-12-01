@@ -50,7 +50,7 @@ var config = {
         chapter({
             id: 'height', legend: 'height', location: { center: [7.2, 53.95], zoom: 6.5, pitch: 0, bearing: 0 },
             layers: [['wsr-fill', 0.4], ['wsr-line', 1]],
-            title: 'The ecological core',
+            title: 'The Wadden Sea Region by height',
             html: '<span class="wad-tag">2 · The reference</span><br>' +
                 'Our starting point is the Wadden Sea Region defined by height: all land and sea between 10 metres below and 5 metres above sea level along the coast. It covers <b>36,753 km²</b>, with the tidal flats, the islands, the salt marshes, the low-lying coastal polders and the shallow sea in front of the islands.<br><br>' +
                 'This line follows the landscape, not administration. It is the reference that the three SES definitions are compared with.'
@@ -58,7 +58,7 @@ var config = {
         chapter({
             id: 'quality', legend: 'quality', location: { center: [7.2, 53.95], zoom: 6.5, pitch: 0, bearing: 0 },
             layers: [['eq-raster', 0.95], ['wsr-line', 1]],
-            title: 'How healthy is the core?',
+            title: 'Ecological quality of the region',
             html: '<span class="wad-tag">2 · The reference</span><br>' +
                 'Inside the Wadden Sea Region we mapped <b>ecological quality</b> for every 100 m cell, from 0 (degraded) to 1 (intact, as nature without human pressure). There is no single source for land, water and sea, so each domain uses its own:' +
                 '<table><tr><th>Domain</th><th>Source</th><th>Mean</th></tr>' +
