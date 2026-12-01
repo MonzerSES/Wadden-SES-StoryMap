@@ -7,6 +7,26 @@
 var ALL_LAYERS = ['eq-raster', 'nm24-fill', 'nm12-fill', 'baptist-fill', 'wsr-fill', 'units-broader-fill', 'units-default-fill', 'units-narrow-fill',
     'coast10-fill', 'units-narrow-line', 'units-default-line', 'units-broader-line', 'nm24-line', 'nm12-line', 'baptist-line',
     'coast10-line', 'wsr-line', 'ses-broader', 'ses-default', 'ses-narrow'];
+// Photos from Wikimedia Commons (free licences; credits on each page and in the footer).
+function commons(file) { return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=1920'; }
+var PHOTOS = {
+    hero: { file: '13-09-29-nordfriesisches-wattenmeer-RalfR-15.jpg', credit: 'Neuwerk in the German Wadden Sea. Photo: Ralf Roletschek, CC BY-SA 3.0, Wikimedia Commons' },
+    landscape: { file: 'Uniek_door_eb_en_vloed_steeds_wisselend_kweldergebied._Locatie,_Noarderleech_Provincie_Friesland_26.jpg', credit: 'Salt marsh at Noarderleech, Fryslân. Photo: Dominicus Johannes Bergsma, CC BY-SA 4.0, Wikimedia Commons' },
+    lines: { file: 'Dornumersiel_aerial-2.jpg', credit: 'Dornumersiel, East Frisia: dike, harbour and polders. Photo: El Grafo, retouched by Saibo, CC BY-SA 3.0, Wikimedia Commons' },
+    people: { file: 'Harlingen._Zicht_op_de_Noorderhaven._12-07-2021._(actm.)_01.jpg', credit: 'The Noorderhaven in Harlingen. Photo: Agnes Monkelbaan, CC BY-SA 4.0, Wikimedia Commons' }
+};
+// A full-screen photo page between the parts (Michael 4): a big title over a photo, no map layers.
+function photoPage(o) {
+    var p = PHOTOS[o.photo];
+    return {
+        id: o.id, alignment: 'full', hidden: false, title: '', image: '', photo: true,
+        description: '<div class="wad-photo" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 35%,rgba(0,0,0,.62)),url(\'' + commons(p.file) + '\')">' +
+            '<div class="wad-photo-text"><span class="wad-part">' + o.part + '</span><h2>' + o.title + '</h2><p>' + o.lead + '</p></div>' +
+            '<span class="wad-credit">' + p.credit + '</span></div>',
+        location: o.location, mapAnimation: 'jumpTo', rotateAnimation: false, callback: 'legend_none',
+        onChapterEnter: ALL_LAYERS.map(function (id) { return { layer: id, opacity: 0, duration: 400 }; }), onChapterExit: []
+    };
+}
 function chapter(o) {
     var on = {}; o.layers.forEach(function (l) { on[l[0]] = l[1]; });
     return {
@@ -31,6 +51,8 @@ var config = {
     insetZoom: 3,
     insetOptions: { markerColor: '#D55E00' },
     theme: WADDEN_DARK ? 'dark' : 'light',
+    heroImage: commons(PHOTOS.hero.file),
+    heroCredit: PHOTOS.hero.credit,
     use3dTerrain: false,
     auto: false,
     title: 'Where does the Wadden Sea end?',
@@ -39,6 +61,9 @@ var config = {
     footer: 'Sources: administrative units from GISCO / Eurostat (LAU 2024, NUTS) and Statistics Netherlands (CBS); coastal municipalities after the ' +
         '<a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Territorial_typologies_manual_-_coastal_areas" target="_blank">Eurostat coastal typology</a>; ' +
         'maritime zones from Marine Regions; Wadden Sea area from Baptist et al. (2019), Mendeley Data; WSR by height from the project data; ecological quality from GLOBIO (MSA, land), the Water Framework Directive (WISE, EEA; coastal and transitional water) and OSPAR (sea). Areas measured in ETRS89 / UTM zone 32N.<br>' +
+        'Photos from Wikimedia Commons: ' + [PHOTOS.hero, PHOTOS.landscape, PHOTOS.lines, PHOTOS.people].map(function (p) {
+            return '<a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.file) + '" target="_blank">' + p.credit.replace(', Wikimedia Commons', '') + '</a>'; }).join('; ') +
+        ' (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA</a>).<br>' +
         'Basemap © OpenStreetMap contributors © CARTO. Built with the <a href="https://github.com/opengeos/maplibre-gl-storymaps" target="_blank">MapLibre storytelling template</a>.',
     chapters: [
         chapter({
@@ -49,6 +74,9 @@ var config = {
                 'The Wadden Sea is more than tidal flats and salt marshes. Farmers, fishers, ports, tourism and nature management on the islands and the mainland all depend on it and change it. Together they form a social-ecological system (SES): nature and people that shape each other.<br><br>' +
                 'To study that system, we need a line on the map. Nature does not stop at a municipal border, but statistics on people, jobs and land use are collected for administrative areas. The SES portal therefore uses three definitions, from broad to narrow, each built from official administrative units.'
         }),
+        photoPage({ id: 'part-landscape', photo: 'landscape', part: 'Part 1', title: 'A landscape made by the sea',
+            lead: 'Tidal flats, salt marshes and low polders: where the sea has shaped the land for thousands of years.',
+            location: { center: [7.2, 53.95], zoom: 6.5, pitch: 0, bearing: 0 } }),
         chapter({
             id: 'height', legend: 'height', location: { center: [7.2, 53.95], zoom: 6.5, pitch: 0, bearing: 0 },
             layers: [['wsr-fill', 0.4], ['wsr-line', 1]],
@@ -69,6 +97,9 @@ var config = {
                 '<tr><td>Sea</td><td>OSPAR assessments</td><td>0.56</td></tr></table>' +
                 'Quality is low on the farmland of the mainland and high on the islands, the salt marshes and in the Wadden Sea itself. This map is one of the three ingredients of the Nature Points of the region.'
         }),
+        photoPage({ id: 'part-lines', photo: 'lines', part: 'Part 2', title: 'Lines on land and at sea',
+            lead: 'Dikes, harbours and municipal borders: the building blocks people use to draw the Wadden Sea on a map.',
+            location: { center: [6.4, 53.25], zoom: 7.8, pitch: 0, bearing: 0 } }),
         chapter({
             id: 'units', legend: 'units', location: { center: [6.4, 53.25], zoom: 7.8, pitch: 0, bearing: 0 },
             layers: [['units-default-fill', 0.55], ['units-default-line', 1], ['units-narrow-line', 0.8], ['wsr-line', 0.6]],
@@ -89,6 +120,9 @@ var config = {
                 'At sea there are no municipalities, so the definitions use maritime zones from Marine Regions instead: the territorial sea up to <b>12 nautical miles</b> (22 km) from the coast, and the contiguous zone up to <b>24 nautical miles</b> (44 km).<br><br>' +
                 'The narrow definition uses a third, ecological line at sea: the Wadden Sea itself, which comes later in the story.'
         }),
+        photoPage({ id: 'part-people', photo: 'people', part: 'Part 3', title: 'Three ways to draw the line',
+            lead: 'From the regional economy to the coastal communities: three definitions of the Wadden Sea as a social-ecological system.',
+            location: { center: [7.1, 53.85], zoom: 6.1, pitch: 0, bearing: 0 } }),
         chapter({
             id: 'broad', legend: 'broad', location: { center: [7.1, 53.85], zoom: 6.1, pitch: 0, bearing: 0 },
             layers: [['units-broader-fill', 0.85], ['units-broader-line', 1], ['nm24-fill', 0.3], ['nm12-fill', 0.15], ['ses-broader', 1]],

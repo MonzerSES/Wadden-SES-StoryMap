@@ -70,8 +70,19 @@ window.legend_none = function () { setLegend([]); };
         '--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}',
         'body{font-family:var(--sans)}',
         // Michael 3: a full-screen title page over a darkened map
-        '#header{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;box-sizing:border-box;padding:8vh 6vw;',
-        'background:linear-gradient(180deg,rgba(10,32,45,.62),rgba(10,32,45,.80)) !important;color:#fff !important;text-align:center}',
+        '#header{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;box-sizing:border-box;padding:8vh 6vw;position:relative;',
+        'background:linear-gradient(180deg,rgba(10,32,45,.45),rgba(10,32,45,.78))' + (config.heroImage ? ',url(\'' + config.heroImage + '\') center/cover' : '') + ' !important;color:#fff !important;text-align:center}',
+        '#header .wad-credit{position:absolute;right:14px;bottom:10px}',
+        // Michael 4: full-screen photo pages between the parts
+        '.step.wad-photo-step{opacity:1 !important;padding-bottom:0 !important}',
+        '.step.wad-photo-step > div{background:none !important;padding:0 !important}',
+        '.step.wad-photo-step p{margin:0}',
+        '.wad-photo{position:relative;height:100vh;width:100%;background-size:cover;background-position:center;display:flex;align-items:flex-end}',
+        '.wad-photo-text{color:#fff;padding:0 6vw 12vh;max-width:820px;text-shadow:0 2px 14px rgba(0,0,0,.45)}',
+        '.wad-photo-text h2{font-family:var(--serif);font-size:clamp(2.1rem,5vw,3.8rem);line-height:1.08;margin:.2em 0 .35em}',
+        '.wad-photo-text p{font-size:clamp(1rem,1.6vw,1.3rem) !important;line-height:1.5 !important;opacity:.95}',
+        '.wad-part{font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}',
+        '.wad-credit{position:absolute;right:14px;bottom:10px;font-size:11px;color:rgba(255,255,255,.85);text-shadow:0 1px 4px rgba(0,0,0,.6);max-width:60vw;text-align:right;line-height:1.3}',
         '#header h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.4rem,6vw,4.6rem);line-height:1.08;max-width:18ch;padding:0 0 .35em !important;letter-spacing:-.01em;text-shadow:0 2px 18px rgba(0,0,0,.35)}',
         '#header h2{font-family:var(--sans);font-weight:400;font-size:clamp(1.05rem,2vw,1.45rem);max-width:38ch;opacity:.92;padding:0 0 1.6em !important}',
         '#header p{font-size:14px;line-height:1.6;opacity:.8;white-space:pre-line;padding:0 !important}',
@@ -127,7 +138,21 @@ function padView(map) {
     map.flyTo = function (o, e) { return fly(adjust(o), e); };
 }
 
+function markPhotoPages() {
+    (config.chapters || []).forEach(function (c) {
+        var el = document.getElementById(c.id);
+        if (c.photo && el) el.classList.add('wad-photo-step');
+    });
+    var h = document.getElementById('header');
+    if (h && config.heroCredit && !h.querySelector('.wad-credit')) {
+        var s = document.createElement('span'); s.className = 'wad-credit'; s.textContent = config.heroCredit; h.appendChild(s);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', markPhotoPages);
+
 function addWaddenLayers(map) {
+    markPhotoPages();
     padView(map);
 
     // Draw project layers under the basemap's place labels, so city names stay readable.
