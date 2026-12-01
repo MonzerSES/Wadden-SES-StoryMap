@@ -17,6 +17,8 @@ function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n 
 
 var LEGEND_ITEMS = {
     wsr: ['WSR by height (−10 m to +5 m)', fillSwatch(C.wsr, .35, C.wsr)],
+    wsrLine: ['WSR by height (outline)', lineSwatch(C.wsr, 'solid', 2)],
+    eq: ['Ecological quality: 0 (degraded) → 1 (intact)', 'background:linear-gradient(90deg,#f7fcf5,#c7e9c0,#a1d99b,#74c476,#41ab5d,#238b45,#00441b);box-shadow:inset 0 0 0 1px #bbb;flex-basis:60px'],
     unitsDef: ['Default units (NUTS 3 / LAU)', fillSwatch(C.units, .9, C.unitsEdge)],
     munis: ['Municipalities (LAU)', lineSwatch(C.unitsEdge, 'solid', 1)],
     nm12: ['12 nautical miles', lineSwatch(C.z12, 'dashed', 2)],
@@ -36,6 +38,7 @@ var LEGEND_ITEMS = {
 var CHAPTER_LEGENDS = {
     why: ['wsr'],
     height: ['wsr'],
+    quality: ['eq', 'wsrLine'],
     units: ['unitsDef', 'munis', 'wsr'],
     sea: ['nm12', 'nm24'],
     broad: ['units', 'sea24', 'broad'],
@@ -103,6 +106,11 @@ function addWaddenLayers(map) {
     function src(id) { map.addSource(id, { type: 'geojson', data: './data/' + id + '.geojson' }); }
     ['wsr_height', 'nm12', 'nm24', 'coast10km', 'baptist_wadden', 'units_broader', 'units_default', 'units_narrow',
         'ses_broader', 'ses_default', 'ses_narrow'].forEach(src);
+
+    // Ecological quality of the WSR (100 m, Web Mercator PNG placed by its four corners).
+    map.addSource('eq_quality', { type: 'image', url: './data/eq_quality.png', coordinates: [[4.275103, 55.664135], [9.90215, 55.664135], [9.90215, 52.686091], [4.275103, 52.686091]] });
+    map.addLayer({ id: 'eq-raster', type: 'raster', source: 'eq_quality',
+        paint: { 'raster-opacity': 0, 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } }, before);
 
     function fill(id, source, color) {
         map.addLayer({ id: id, type: 'fill', source: source, paint: { 'fill-color': color, 'fill-opacity': 0 } }, before);

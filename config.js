@@ -4,7 +4,7 @@
 
 // Every project layer from layers.js. Each chapter sets all of them on entry (its own layers on, the rest off),
 // so a layer shared by two chapters in a row never blinks out when the previous chapter exits.
-var ALL_LAYERS = ['nm24-fill', 'nm12-fill', 'baptist-fill', 'wsr-fill', 'units-broader-fill', 'units-default-fill', 'units-narrow-fill',
+var ALL_LAYERS = ['eq-raster', 'nm24-fill', 'nm12-fill', 'baptist-fill', 'wsr-fill', 'units-broader-fill', 'units-default-fill', 'units-narrow-fill',
     'coast10-fill', 'units-narrow-line', 'units-default-line', 'units-broader-line', 'nm24-line', 'nm12-line', 'baptist-line',
     'coast10-line', 'wsr-line', 'ses-broader', 'ses-default', 'ses-narrow'];
 function chapter(o) {
@@ -36,7 +36,7 @@ var config = {
     byline: 'Monzer H. Sarker and Frans J. Sijtsma\nFaculty of Spatial Sciences, University of Groningen, The Netherlands\nWadden Sea SES Portal · November 2026 · Draft',
     footer: 'Sources: administrative units from GISCO / Eurostat (LAU 2024, NUTS) and Statistics Netherlands (CBS); coastal municipalities after the ' +
         '<a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Territorial_typologies_manual_-_coastal_areas" target="_blank">Eurostat coastal typology</a>; ' +
-        'maritime zones from Marine Regions; Wadden Sea area from Baptist et al. (2019), Mendeley Data; WSR by height from the project data. Areas measured in ETRS89 / UTM zone 32N.<br>' +
+        'maritime zones from Marine Regions; Wadden Sea area from Baptist et al. (2019), Mendeley Data; WSR by height from the project data; ecological quality from GLOBIO (MSA, land), the Water Framework Directive (WISE, EEA; coastal and transitional water) and OSPAR (sea). Areas measured in ETRS89 / UTM zone 32N.<br>' +
         'Basemap © OpenStreetMap contributors © CARTO. Built with the <a href="https://github.com/opengeos/maplibre-gl-storymaps" target="_blank">MapLibre storytelling template</a>.',
     chapters: [
         chapter({
@@ -54,6 +54,18 @@ var config = {
             html: '<span class="wad-tag">2 · The reference</span><br>' +
                 'Our starting point is the Wadden Sea Region defined by height: all land and sea between 10 metres below and 5 metres above sea level along the coast. It covers <b>36,753 km²</b>, with the tidal flats, the islands, the salt marshes, the low-lying coastal polders and the shallow sea in front of the islands.<br><br>' +
                 'This line follows the landscape, not administration. It is the reference that the three SES definitions are compared with.'
+        }),
+        chapter({
+            id: 'quality', legend: 'quality', location: { center: [7.2, 53.95], zoom: 6.5, pitch: 0, bearing: 0 },
+            layers: [['eq-raster', 0.95], ['wsr-line', 1]],
+            title: 'How healthy is the core?',
+            html: '<span class="wad-tag">2 · The reference</span><br>' +
+                'Inside the Wadden Sea Region we mapped <b>ecological quality</b> for every 100 m cell, from 0 (degraded) to 1 (intact, as nature without human pressure). There is no single source for land, water and sea, so each domain uses its own:' +
+                '<table><tr><th>Domain</th><th>Source</th><th>Mean</th></tr>' +
+                '<tr><td>Land</td><td>GLOBIO mean species abundance (MSA)</td><td>0.27</td></tr>' +
+                '<tr><td>Water</td><td>WFD ecological status</td><td>0.69</td></tr>' +
+                '<tr><td>Sea</td><td>OSPAR assessments</td><td>0.56</td></tr></table>' +
+                'Quality is low on the farmland of the mainland and high on the islands, the salt marshes and in the Wadden Sea itself. This map is one of the three ingredients of the Nature Points of the region.'
         }),
         chapter({
             id: 'units', legend: 'units', location: { center: [6.4, 53.25], zoom: 7.8, pitch: 0, bearing: 0 },
