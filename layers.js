@@ -2,11 +2,12 @@
 // index.html calls addWaddenLayers(map) once the basemap has loaded.
 // Every layer starts at opacity 0; the chapters in config.js fade them in and out.
 
+var WADDEN_DARK_MAP = (typeof WADDEN_THEME !== 'undefined' && WADDEN_THEME === 'dark');
 var WADDEN_COLORS = {
     units: '#fce4ac', unitsEdge: '#bea064',
     wsr: '#4f86b0', z12: '#3d6f8e', z24: '#6f93aa',
     baptist: '#2f8f83', coast: '#b5651d',
-    broad: '#7a5195', def: '#1b4965', narrow: '#c8553d'
+    broad: '#CC79A7', def: WADDEN_DARK_MAP ? '#56B4E9' : '#0072B2', narrow: '#D55E00'
 };
 
 // Legend entries: [label, swatch style]
@@ -28,9 +29,9 @@ var LEGEND_ITEMS = {
     sea12: ['Sea: up to 12 NM', fillSwatch(C.z12, .28)],
     baptist: ['Sea: Wadden Sea (Baptist et al. 2019)', fillSwatch(C.baptist, .35, C.baptist)],
     coast: ['10 km from the coastline', fillSwatch(C.coast, .18, C.coast)],
-    broad: ['Broad SES', lineSwatch(C.broad, 'dashed')],
-    def: ['Default SES', lineSwatch(C.def, 'solid')],
-    narrow: ['Narrow SES', lineSwatch(C.narrow, 'solid')]
+    broad: ['Broad SES (dashed)', lineSwatch(C.broad, 'dashed', 4)],
+    def: ['Default SES (solid)', lineSwatch(C.def, 'solid', 4)],
+    narrow: ['Narrow SES (dotted)', lineSwatch(C.narrow, 'dotted', 4)]
 };
 
 // Which legend each chapter shows (chapter id -> legend keys).
@@ -62,14 +63,27 @@ window.legend_none = function () { setLegend([]); };
 
 // Styles for the legend and the chapter panels (kept here so index.html stays as in the template).
 (function addStyles() {
+    var dark = (typeof WADDEN_DARK !== 'undefined' && WADDEN_DARK);
     var css = [
+        // Michael 5: serif headings, clean sans-serif text, a size up (system fonts, nothing to download)
+        ':root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;',
+        '--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}',
+        'body{font-family:var(--sans)}',
+        // Michael 3: a full-screen title page over a darkened map
+        '#header{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;box-sizing:border-box;padding:8vh 6vw;',
+        'background:linear-gradient(180deg,rgba(10,32,45,.62),rgba(10,32,45,.80)) !important;color:#fff !important;text-align:center}',
+        '#header h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.4rem,6vw,4.6rem);line-height:1.08;max-width:18ch;padding:0 0 .35em !important;letter-spacing:-.01em;text-shadow:0 2px 18px rgba(0,0,0,.35)}',
+        '#header h2{font-family:var(--sans);font-weight:400;font-size:clamp(1.05rem,2vw,1.45rem);max-width:38ch;opacity:.92;padding:0 0 1.6em !important}',
+        '#header p{font-size:14px;line-height:1.6;opacity:.8;white-space:pre-line;padding:0 !important}',
+        '#header::after{content:"Scroll to begin  \\2193";margin-top:6vh;font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}',
+        '.step h3{font-family:var(--serif);font-size:1.7rem !important;line-height:1.2;font-weight:700;margin:0 0 .45em !important}',
+        '.step div{font-size:16.5px !important;line-height:1.6 !important}',
+        '#footer{font-size:12.5px}',
         '#legend{position:fixed;right:12px;bottom:34px;z-index:6;background:#fff;color:#333;border-radius:6px;padding:10px 12px;',
         'font:13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:270px;max-height:45vh;overflow:auto}',
         '#legend:empty{display:none}',
         '#legend .row{display:flex;align-items:center;gap:8px;margin-top:5px}',
         '#legend .sw{flex:0 0 26px;height:13px;border-radius:2px}',
-        '.step div{font-size:15px;line-height:1.55}',
-        '.step h3{font-size:1.25rem;margin:0 0 .4em}',
         '.step .wad-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid #333;border-bottom:1px solid #ddd;margin-top:10px;padding:0}',
         '.step .wad-stats > div{padding:6px 8px 6px 0;line-height:1.2;font-size:12px;color:#666}',
         '.step .wad-stats b{display:block;font-size:19px;color:#222}',
@@ -77,9 +91,26 @@ window.legend_none = function () { setLegend([]); };
         '.step th,.step td{text-align:left;padding:4px 6px 4px 0;border-bottom:1px solid #ddd;vertical-align:top}',
         '.wad-tag{display:inline-block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#777}',
         '@media (max-width:750px){#legend{left:10px;right:auto;top:10px;bottom:auto;font-size:11px;max-width:60vw}#inset-map{display:none}}'
-    ].join('\n');
+    ].concat(dark ? [
+        '.step > div.dark{background:rgba(16,24,32,.78) !important;color:#e8eef2 !important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.08);border-radius:8px}',
+        '.step .wad-stats{border-top-color:#cfd8de !important;border-bottom-color:rgba(255,255,255,.15) !important}',
+        '.step .wad-stats > div{color:#a9b6bf !important}', '.step .wad-stats b{color:#fff !important}',
+        '.step th,.step td{border-bottom-color:rgba(255,255,255,.15) !important}', '.wad-tag{color:#9fb0bb}',
+        '#legend{background:rgba(16,24,32,.85) !important;color:#e8eef2 !important;border:1px solid rgba(255,255,255,.1)}',
+        '#footer.dark{background:#10181f !important;color:#a9b6bf}', '.step [style*="0072B2"]{color:#56B4E9 !important}', 'a,a:visited{color:#7cc4ff !important}'
+    ] : []).join('\n');
     var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
 })();
+
+// Michael 2: a calmer basemap. Hide small places, roads and POI names; keep and soften the bigger place names.
+function calmBasemap(map) {
+    var hide = /(village|hamlet|suburb|neighbourhood|quarter|poi|road|street|housenum|transit|aeroway|rail|ferry|waterway)/i;
+    (map.getStyle().layers || []).forEach(function (l) {
+        if (l.type !== 'symbol') return;
+        if (hide.test(l.id)) { map.setLayoutProperty(l.id, 'visibility', 'none'); return; }
+        try { map.setPaintProperty(l.id, 'text-opacity', 0.6); } catch (e) {}
+    });
+}
 
 // Keep the map content clear of the story panel: pad every chapter view on the side of the panel.
 function padView(map) {
@@ -115,10 +146,12 @@ function addWaddenLayers(map) {
     function fill(id, source, color) {
         map.addLayer({ id: id, type: 'fill', source: source, paint: { 'fill-color': color, 'fill-opacity': 0 } }, before);
     }
-    function line(id, source, color, width, dash) {
+    function line(id, source, color, width, dash, round) {
         var paint = { 'line-color': color, 'line-width': width, 'line-opacity': 0 };
         if (dash) paint['line-dasharray'] = dash;
-        map.addLayer({ id: id, type: 'line', source: source, paint: paint }, before);
+        var layer = { id: id, type: 'line', source: source, paint: paint };
+        if (round) layer.layout = { 'line-cap': 'round', 'line-join': 'round' };
+        map.addLayer(layer, before);
     }
 
     fill('nm24-fill', 'nm24', C.z24);
@@ -137,7 +170,9 @@ function addWaddenLayers(map) {
     line('baptist-line', 'baptist_wadden', C.baptist, 1);
     line('coast10-line', 'coast10km', C.coast, 1, [3, 2]);
     line('wsr-line', 'wsr_height', C.wsr, 1);
-    line('ses-broader', 'ses_broader', C.broad, 2.4, [3, 1.5]);
-    line('ses-default', 'ses_default', C.def, 2.4);
-    line('ses-narrow', 'ses_narrow', C.narrow, 2.4);
+    line('ses-broader', 'ses_broader', C.broad, 3, [3, 1.6]);
+    line('ses-default', 'ses_default', C.def, 3);
+    line('ses-narrow', 'ses_narrow', C.narrow, 3.4, [0.1, 1.8], true);
+
+    calmBasemap(map);
 }

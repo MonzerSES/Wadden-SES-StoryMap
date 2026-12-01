@@ -19,16 +19,18 @@ function chapter(o) {
 }
 var OVERVIEW = { center: [7.1, 53.95], zoom: 6.2, pitch: 0, bearing: 0 };
 
+var WADDEN_DARK = (typeof WADDEN_THEME !== 'undefined' && WADDEN_THEME === 'dark');
 var config = {
-    style: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+    style: WADDEN_DARK ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
+                       : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
     showMarkers: false,
-    markerColor: '#1b4965',
+    markerColor: '#0072B2',
     inset: false,   // set to true for a small overview map (top-right); it covers part of the title
     insetStyle: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
     insetPosition: 'top-right',
     insetZoom: 3,
-    insetOptions: { markerColor: '#c8553d' },
-    theme: 'light',
+    insetOptions: { markerColor: '#D55E00' },
+    theme: WADDEN_DARK ? 'dark' : 'light',
     use3dTerrain: false,
     auto: false,
     title: 'Where does the Wadden Sea end?',
@@ -53,7 +55,7 @@ var config = {
             title: 'The Wadden Sea Region by height',
             html: '<span class="wad-tag">2 · The reference</span><br>' +
                 'Our starting point is the Wadden Sea Region defined by height: all land and sea between 10 metres below and 5 metres above sea level along the coast. It covers <b>36,753 km²</b>, with the tidal flats, the islands, the salt marshes, the low-lying coastal polders and the shallow sea in front of the islands.<br><br>' +
-                'This line follows the landscape, not administration. It is the reference that the three SES definitions are compared with.'
+                'This is the <b>physical-geographical core</b> of the Wadden Sea: on land it takes in the low-lying areas where the sea or the coast used to be, shaped by the sea over a long history. The line follows the landscape, not administration. It is the reference that the three SES definitions are compared with.'
         }),
         chapter({
             id: 'quality', legend: 'quality', location: { center: [7.2, 53.95], zoom: 6.5, pitch: 0, bearing: 0 },
@@ -91,7 +93,7 @@ var config = {
             id: 'broad', legend: 'broad', location: { center: [7.1, 53.85], zoom: 6.1, pitch: 0, bearing: 0 },
             layers: [['units-broader-fill', 0.85], ['units-broader-line', 1], ['nm24-fill', 0.3], ['nm12-fill', 0.15], ['ses-broader', 1]],
             title: 'Broad: the regional scale',
-            html: '<span class="wad-tag" style="color:#7a5195">Definition 1 of 3</span><br>' +
+            html: '<span class="wad-tag" style="color:#CC79A7">Definition 1 of 3</span><br>' +
                 '<b>Land:</b> 4 Dutch provinces (Groningen, Fryslân, Noord-Holland, Flevoland), 18 German Kreise and 4 Danish municipalities. <b>Sea:</b> up to 24 nautical miles.<br><br>' +
                 'The broad definition takes in the regional economies around the Wadden Sea, including Groningen, Bremen, Hamburg and, through the province of Noord-Holland, Amsterdam.' +
                 '<div class="wad-stats"><div><b>65,304</b>km² in total</div><div><b>29,010</b>km² land</div><div><b>36,294</b>km² sea</div></div>'
@@ -100,7 +102,7 @@ var config = {
             id: 'default', legend: 'default', location: { center: [7.1, 53.95], zoom: 6.3, pitch: 0, bearing: 0 },
             layers: [['units-default-fill', 0.85], ['units-default-line', 1], ['nm12-fill', 0.28], ['ses-default', 1]],
             title: 'Default: one statistical level',
-            html: '<span class="wad-tag" style="color:#1b4965">Definition 2 of 3</span><br>' +
+            html: '<span class="wad-tag" style="color:#0072B2">Definition 2 of 3</span><br>' +
                 '<b>Land:</b> 6 Dutch COROP regions (Kop van Noord-Holland, Noord-Friesland, Zuidwest-Friesland, Oost-Groningen, Delfzijl en omgeving, Overig Groningen), the same 18 German Kreise and 4 Danish municipalities. <b>Sea:</b> up to 12 nautical miles.<br><br>' +
                 'COROP regions and Kreise are both NUTS 3 regions, so the Dutch and German parts are built at the same statistical level.' +
                 '<div class="wad-stats"><div><b>47,667</b>km² in total</div><div><b>24,875</b>km² land</div><div><b>22,792</b>km² sea</div></div>'
@@ -109,7 +111,7 @@ var config = {
             id: 'narrow', legend: 'narrow', location: { center: [7.4, 54.05], zoom: 6.6, pitch: 0, bearing: 0 },
             layers: [['units-narrow-fill', 0.85], ['units-narrow-line', 0.9], ['baptist-fill', 0.35], ['baptist-line', 0.9], ['coast10-fill', 0.18], ['coast10-line', 0.8], ['ses-narrow', 1]],
             title: 'Narrow: the coastal communities',
-            html: '<span class="wad-tag" style="color:#c8553d">Definition 3 of 3</span><br>' +
+            html: '<span class="wad-tag" style="color:#D55E00">Definition 3 of 3</span><br>' +
                 '<b>Land:</b> only coastal municipalities, following the Eurostat coastal typology: a municipality is coastal if it borders the coastline or has at least half of its area within 10 km of it. That gives 15 Dutch, 310 German and 4 Danish municipalities; German municipalities are much smaller than Dutch ones. <b>Sea:</b> the Wadden Sea itself, as mapped by Baptist et al. (2019).<br><br>' +
                 'The narrow definition covers the communities in direct contact with the Wadden Sea.' +
                 '<div class="wad-stats"><div><b>23,614</b>km² in total</div><div><b>15,712</b>km² land</div><div><b>7,902</b>km² sea</div></div>'
@@ -121,9 +123,9 @@ var config = {
             html: '<span class="wad-tag">5 · Side by side</span><br>' +
                 'From broad to narrow, the SES shrinks from 65,304 to 23,614 km². Most of the difference lies at sea, from 24 nautical miles to the Wadden Sea itself, and in the Dutch hinterland, from provinces to coastal municipalities.' +
                 '<table><tr><th>Definition</th><th>Land units (NL / DE / DK)</th><th>Sea</th><th>km²</th></tr>' +
-                '<tr><td style="color:#7a5195"><b>Broad</b></td><td>Provinces / Kreise / Municipalities</td><td>24 NM</td><td>65,304</td></tr>' +
-                '<tr><td style="color:#1b4965"><b>Default</b></td><td>COROP regions / Kreise / Municipalities</td><td>12 NM</td><td>47,667</td></tr>' +
-                '<tr><td style="color:#c8553d"><b>Narrow</b></td><td>Coastal municipalities in all three</td><td>Wadden Sea</td><td>23,614</td></tr></table>' +
+                '<tr><td style="color:#CC79A7"><b>Broad</b></td><td>Provinces / Kreise / Municipalities</td><td>24 NM</td><td>65,304</td></tr>' +
+                '<tr><td style="color:#0072B2"><b>Default</b></td><td>COROP regions / Kreise / Municipalities</td><td>12 NM</td><td>47,667</td></tr>' +
+                '<tr><td style="color:#D55E00"><b>Narrow</b></td><td>Coastal municipalities in all three</td><td>Wadden Sea</td><td>23,614</td></tr></table>' +
                 'Which line to use depends on the question: the broad one for the regional economy and governance, the default one for most comparisons, the narrow one for communities that live directly on the Wadden Sea.'
         })
     ]
