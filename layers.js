@@ -19,7 +19,18 @@ function fillSwatch(color, alpha, edge) { return 'background:' + rgba(color, alp
 function lineSwatch(color, dash, width) { return 'height:0;border-radius:0;border-top:' + (width || 3) + 'px ' + (dash || 'solid') + ' ' + color; }
 function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
 
+// Frans 1: the Wadden Sea itself, from the trilateral ecotope map (Baptist et al. 2019), grouped into seven classes.
+var ECO = WADDEN_DARK_MAP ? ['#6f9e5b', '#8c8266', '#7a6a50', '#9c8a63', '#3f5f73', '#2e4a5e', '#6a6a6a']
+                          : ['#5f8f4e', '#eadcae', '#c8ad80', '#e2cd9c', '#8fb0c6', '#5b88a8', '#7d7d7d'];
 var LEGEND_ITEMS = {
+    eco1: ['Salt marsh and pioneer zone', 'background:' + ECO[0]],
+    eco2: ['Beaches and sandbanks above high water', 'background:' + ECO[1]],
+    eco3: ['Tidal flats, calm', 'background:' + ECO[2]],
+    eco4: ['Tidal flats, dynamic', 'background:' + ECO[3]],
+    eco5: ['Shallow water, calm', 'background:' + ECO[4]],
+    eco6: ['Gullies and channels, dynamic', 'background:' + ECO[5]],
+    eco7: ['Hard substrate and other', 'background:' + ECO[6]],
+    baptistLine: ['The Wadden Sea (Baptist et al. 2019)', lineSwatch(WADDEN_DARK_MAP ? '#7fd0c4' : '#2f8f83', 'solid', 2)],
     wsr: ['WSR by height (−10 m to +5 m)', fillSwatch(C.wsr, .35, C.wsr)],
     wsrLine: ['WSR by height (outline)', lineSwatch(C.wsr, 'solid', 2)],
     eq: ['Ecological quality: 0 (degraded) → 1 (intact)', 'background:linear-gradient(90deg,' + (WADDEN_DARK_MAP ? '#1b2622,#1f3a2e,#25553a,#2f7344,#4c9a4f,#86c25f,#d4ee8a' : '#f7fcf5,#c7e9c0,#a1d99b,#74c476,#41ab5d,#238b45,#00441b') + ');box-shadow:inset 0 0 0 1px #888;flex-basis:60px'],
@@ -41,7 +52,7 @@ var LEGEND_ITEMS = {
 // Which legend each chapter shows (chapter id -> legend keys).
 // config.js names these as callbacks: callback: 'legend_<chapter id>'
 var CHAPTER_LEGENDS = {
-    why: ['wsr'],
+    why: ['eco1', 'eco2', 'eco3', 'eco4', 'eco5', 'eco6', 'eco7', 'baptistLine'],
     height: ['wsr'],
     quality: ['eq', 'wsrLine'],
     units: ['unitsDef', 'munis', 'wsr'],
@@ -49,7 +60,7 @@ var CHAPTER_LEGENDS = {
     broad: ['units', 'sea24', 'broad'],
     'default': ['units', 'sea12', 'def'],
     narrow: ['units', 'baptist', 'coast', 'narrow'],
-    compare: ['broadWide', 'def', 'narrow', 'wsr']
+    compare: ['narrow', 'def', 'broadWide', 'wsr']
 };
 
 function setLegend(keys) {
@@ -90,6 +101,9 @@ window.legend_none = function () { setLegend([]); };
         '.step .wad-photo-text{color:#fff;padding:0 6vw 12vh !important;max-width:820px;box-sizing:border-box;text-shadow:0 2px 14px rgba(0,0,0,.45)}',
         '.step .wad-credit{padding:0 !important}',
         'body{overflow-x:hidden}',
+        // Frans 6: the story layer lets the mouse through to the map, except on the text boxes, photos, title and footer
+        '#features{pointer-events:none}', '.step > div,#header,#footer{pointer-events:auto}',
+        '.maplibregl-ctrl-top-right{top:10px;right:10px}',
         '.wad-photo-text h2{font-family:var(--serif);font-size:clamp(2.1rem,5vw,3.8rem);line-height:1.08;margin:.2em 0 .35em}',
         '.wad-photo-text p{font-size:clamp(1rem,1.6vw,1.3rem) !important;line-height:1.5 !important;opacity:.95}',
         '.wad-part{font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}',
@@ -241,6 +255,12 @@ function addWaddenLayers(map) {
         'ses_broader', 'ses_default', 'ses_narrow'].forEach(src);
 
     // Ecological quality of the WSR (100 m, Web Mercator PNG placed by its four corners).
+    // Frans 1: the trilateral ecotope map of the Wadden Sea (Baptist et al. 2019), as an image placed by its corners
+    map.addSource('wadden_ecotopes', { type: 'image', url: WADDEN_DARK_MAP ? './data/wadden_ecotopes_dark.png' : './data/wadden_ecotopes.png',
+        coordinates: [[4.697821, 55.623047], [9.476659, 55.623047], [9.476659, 52.876782], [4.697821, 52.876782]] });
+    map.addLayer({ id: 'ecotopes', type: 'raster', source: 'wadden_ecotopes',
+        paint: { 'raster-opacity': 0, 'raster-resampling': 'linear', 'raster-fade-duration': 0 } }, before);
+
     // Michael 15: a separate dark-theme image in which intact areas are the brightest
     map.addSource('eq_quality', { type: 'image', url: WADDEN_DARK_MAP ? './data/eq_quality_dark.png' : './data/eq_quality.png', coordinates: [[4.275103, 55.664135], [9.90215, 55.664135], [9.90215, 52.686091], [4.275103, 52.686091]] });
     map.addLayer({ id: 'eq-raster', type: 'raster', source: 'eq_quality',
@@ -270,7 +290,7 @@ function addWaddenLayers(map) {
     line('units-broader-line', 'units_broader', C.unitsEdge, 1);
     line('nm24-line', 'nm24', C.z24, 1.2, [1, 2]);
     line('nm12-line', 'nm12', C.z12, 1.2, [4, 2]);
-    line('baptist-line', 'baptist_wadden', C.baptist, 1);
+    line('baptist-line', 'baptist_wadden', WADDEN_DARK_MAP ? '#7fd0c4' : C.baptist, 1.2);
     line('coast10-line', 'coast10km', C.coast, 1, [3, 2]);
     line('wsr-line', 'wsr_height', C.wsr, 1);
     line('ses-broader-wide', 'ses_broader', C.broad, 6, [2.5, 1.4]);  // Michael 8: wider underneath default in the comparison
@@ -279,4 +299,7 @@ function addWaddenLayers(map) {
     line('ses-narrow', 'ses_narrow', C.narrow, 3.4, [0.1, 1.8], true);
 
     calmBasemap(map);
+
+    // Frans 6: the map can be moved; +/- buttons for zooming (scrolling still moves the story)
+    try { map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right'); } catch (e) {}
 }

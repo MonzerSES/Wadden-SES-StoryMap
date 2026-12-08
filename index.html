@@ -3,7 +3,7 @@
 
 <head>
     <meta charset='utf-8' />
-    <title>Where does the Wadden Sea end? · Wadden Sea SES Portal</title>
+    <title>Where does the Wadden Sea Region end? · Wadden Sea SES Portal</title>
     <meta name='viewport' content='initial-scale=1,maximum-scale=1,user-scalable=no' />
     <link rel="icon" type="image/svg+xml" href="https://maplibre.org/favicon.ico">
     <script src='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js'></script>
@@ -310,7 +310,11 @@
             zoom: config.chapters[0].location.zoom,
             bearing: config.chapters[0].location.bearing,
             pitch: config.chapters[0].location.pitch,
-            interactive: false
+            // Frans 6: the map can be moved (drag and +/- buttons); scrolling still moves the story.
+            // On phones dragging stays off, so a finger on the map still scrolls the page.
+            interactive: true, scrollZoom: false, boxZoom: false, dragRotate: false, keyboard: false,
+            touchPitch: false, pitchWithRotate: false, touchZoomRotate: false,
+            dragPan: window.innerWidth > 750, doubleClickZoom: true
         });
 
         // Create inset map if enabled
