@@ -26,3 +26,8 @@ No Mapbox, no API keys. Basemaps: CARTO Positron and Dark Matter (© OpenStreetM
 
 The script links in the HTML pages carry a version number (`?v=...`); raise it after changing `config.js` or `layers.js`
 so browsers load the new files.
+
+## Draft: Dredging Holwert – Ameland (`ameland/`)
+A second StoryMap after the storyboard by Wander Jager (WADCouple), at https://monzerses.github.io/Wadden-SES-StoryMap/ameland/.
+Same template and look; it uses the ecotope image from `data/`. Dashed boxes mark pictures, videos, map data and sources still
+to come from the author; replace each `ph(...)` in `ameland/config.js` with the picture or video when it arrives.
