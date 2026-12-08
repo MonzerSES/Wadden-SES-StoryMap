@@ -157,7 +157,9 @@ function calmBasemap(map) {
     var hide = /(village|hamlet|suburb|neighbourhood|quarter|poi|road|street|housenum|transit|aeroway|rail|ferry|waterway)/i;
     var layers = map.getStyle().layers || [];
     function paint(id, prop, val) { try { map.setPaintProperty(id, prop, val); } catch (e) {} }
+    var mine = {}; (typeof ALL_LAYERS !== 'undefined' ? ALL_LAYERS : []).forEach(function (id) { mine[id] = true; });
     layers.forEach(function (l) {
+        if (mine[l.id] || /^wad-/.test(l.id)) return;   // only recolour the basemap, never the project layers
         if (l.type === 'symbol') {
             if (hide.test(l.id)) { map.setLayoutProperty(l.id, 'visibility', 'none'); return; }
             paint(l.id, 'text-opacity', 0.6);
@@ -209,18 +211,31 @@ function addTidalFlats(map, layers) {
 }
 
 // Keep the map content clear of the story panel: pad every chapter view on the side of the panel.
-function padView(map) {
-    var fly = map.flyTo.bind(map);
-    function adjust(o) {
-        var wide = window.innerWidth > 750;
-        return Object.assign({}, o, {
-            padding: wide ? { left: Math.round(window.innerWidth * 0.40), right: 30, top: 30, bottom: 30 }
-                          : { left: 0, right: 0, top: Math.round(window.innerHeight * 0.45), bottom: 30 },  // Michael 2: the text covers the top on phones
-            zoom: (o.zoom || 6) - (wide ? 0 : 1.2)
-        });
+function viewPadding() {
+    var w = window.innerWidth, h = window.innerHeight;
+    if (w > 750) {
+        // text box on the left (38% of the width), legend bottom right
+        return { left: Math.round(w * 0.40) + 10, right: Math.min(300, Math.round(w * 0.2)), top: 40, bottom: 40 };
     }
-    // The template moves the map with map.flyTo(chapter.location); only that call is padded.
-    map.flyTo = function (o, e) { return fly(adjust(o), e); };
+    // Michael 2: on phones the text covers the top and the legend the bottom
+    return { left: 12, right: 12, top: Math.round(h * 0.42), bottom: Math.round(h * 0.24) };
+}
+// Fit a chapter's extent into the free part of the screen (beside the text box and the legend).
+// Computed directly, without MapLibre's padding option, which stays on the map and shifts later views.
+function cameraFit(map, b) {
+    var pad = viewPadding(), el = map.getContainer(), W = el.clientWidth, H = el.clientHeight;
+    var a = maplibregl.MercatorCoordinate.fromLngLat(b[0]), c = maplibregl.MercatorCoordinate.fromLngLat(b[1]);
+    var aw = Math.max(80, W - pad.left - pad.right), ah = Math.max(80, H - pad.top - pad.bottom);
+    var zoom = Math.min(9, Math.log2(Math.min(aw / Math.abs(c.x - a.x), ah / Math.abs(c.y - a.y)) / 512));
+    var ws = 512 * Math.pow(2, zoom);
+    var cx = (a.x + c.x) / 2 + (W / 2 - (pad.left + aw / 2)) / ws, cy = (a.y + c.y) / 2 + (H / 2 - (pad.top + ah / 2)) / ws;
+    return { center: new maplibregl.MercatorCoordinate(cx, cy).toLngLat(), zoom: zoom, bearing: 0, pitch: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 } };
+}
+function padView(map) {
+    var fly = map.flyTo.bind(map), jump = map.jumpTo.bind(map);
+    // The template moves the map with map.flyTo / map.jumpTo(chapter.location); chapters with bounds are fitted to their full extent.
+    map.flyTo = function (o, e) { return fly(o && o.bounds ? Object.assign(cameraFit(map, o.bounds), { duration: 1600, essential: true }) : o, e); };
+    map.jumpTo = function (o, e) { return jump(o && o.bounds ? cameraFit(map, o.bounds) : o, e); };
 }
 
 function markPhotoPages() {

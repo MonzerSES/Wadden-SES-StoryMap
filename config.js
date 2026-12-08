@@ -157,7 +157,7 @@ var config = {
             title: 'Narrow: the coastal communities',
             html: '<span class="wad-tag" style="color:#D55E00">Definition 1 of 3</span><br>' +
                 '<b>Land:</b> only coastal municipalities, following the Eurostat coastal typology: a municipality is coastal if it borders the coastline or has at least half of its area within 10 km of it. That gives 15 Dutch, 310 German and 4 Danish municipalities; German municipalities are much smaller than Dutch ones. <b>Sea:</b> the Wadden Sea itself, as mapped by Baptist et al. (2019).<br><br>' +
-                'The narrow definition covers the communities in direct contact with the Wadden Sea: it stands for social-cultural identity and the direct influence of the sea. The map zooms in on East Frisia, where the small German municipalities line the coast.' +
+                'The narrow definition covers the communities in direct contact with the Wadden Sea: it stands for social-cultural identity and the direct influence of the sea.' +
                 '<div class="wad-stats"><div><b>23,614</b>km² in total</div><div><b>15,712</b>km² land</div><div><b>7,902</b>km² sea</div></div>'
         }),
         chapter({
@@ -175,7 +175,7 @@ var config = {
             title: 'Broad: the regional scale',
             html: '<span class="wad-tag" style="color:#CC79A7">Definition 3 of 3</span><br>' +
                 '<b>Land:</b> 4 Dutch provinces (Groningen, Fryslân, Noord-Holland, Flevoland), 18 German Kreise and 4 Danish municipalities. <b>Sea:</b> up to 24 nautical miles.<br><br>' +
-                'The broad definition takes in whole provinces and Kreise, including Groningen, Bremen, Hamburg and, through the province of Noord-Holland, Amsterdam. It is particularly relevant for decision making on sea-level rise and climate change, and for exploring their impacts and governance, which reach far inland. The map zooms in on Noord-Holland: the whole province is included, from Den Helder down to Amsterdam.' +
+                'The broad definition takes in whole provinces and Kreise, including Groningen, Bremen, Hamburg and, through the province of Noord-Holland, Amsterdam. It is particularly relevant for decision making on sea-level rise and climate change, and for exploring their impacts and governance, which reach far inland.' +
                 '<div class="wad-stats"><div><b>65,304</b>km² in total</div><div><b>29,010</b>km² land</div><div><b>36,294</b>km² sea</div></div>'
         }),
         chapter({
@@ -191,3 +191,18 @@ var config = {
         })
     ]
 };
+
+// Every chapter fits the map to the full extent of what it shows (layers.js pads the view beside the text box and legend).
+// Photo pages use the extent of the chapter after them, so the map does not jump.
+var BOUNDS = {
+    wadden: [[4.716, 52.888], [9.459, 55.613]],
+    wsr: [[4.569, 52.691], [9.854, 55.663]],
+    units: [[4.646, 52.595], [10.326, 55.849]],
+    sea: [[3.879, 52.325], [8.573, 55.898]],
+    narrow: [[4.649, 52.691], [10.326, 55.849]],
+    'default': [[4.303, 52.595], [10.326, 55.897]],
+    broad: [[3.879, 52.166], [10.326, 55.897]]
+};
+var CHAPTER_BOUNDS = { why: 'wadden', 'part-landscape': 'wsr', height: 'wsr', quality: 'wsr', 'part-lines': 'units', units: 'units', sea: 'sea',
+    'part-people': 'broad', why3: 'broad', narrow: 'narrow', 'default': 'default', broad: 'broad', compare: 'broad' };
+config.chapters.forEach(function (c) { if (CHAPTER_BOUNDS[c.id]) c.location = Object.assign({}, c.location, { bounds: BOUNDS[CHAPTER_BOUNDS[c.id]] }); });
