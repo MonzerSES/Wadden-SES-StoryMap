@@ -132,6 +132,7 @@ window.legend_none = function () { setLegend([]); };
         '@media (max-width:750px){#legend{left:10px;right:10px;bottom:10px;top:auto;font-size:11px;max-width:none;max-height:28vh}#inset-map{display:none}',
         '.lefty,.righty,.centered{width:auto !important;margin:0 8px !important}',
         '.fully{width:100% !important;margin:0 !important}',
+        '#features{position:relative;z-index:7}',  // on phones the text scrolls over the legend instead of under it
         '.step:not(.wad-photo-step) > div{padding:14px 16px !important}',
         '.step div{font-size:15.5px !important}',
         '.step table{font-size:11.5px;table-layout:fixed;word-wrap:break-word}.step th,.step td{padding:3px 4px 3px 0}',
