@@ -164,7 +164,7 @@ function cameraFit(map, b) {
     var pad = viewPadding(), el = map.getContainer(), W = el.clientWidth, H = el.clientHeight;
     var a = maplibregl.MercatorCoordinate.fromLngLat(b[0]), c = maplibregl.MercatorCoordinate.fromLngLat(b[1]);
     var aw = Math.max(80, W - pad.left - pad.right), ah = Math.max(80, H - pad.top - pad.bottom);
-    var zoom = Math.min(9, Math.log2(Math.min(aw / Math.abs(c.x - a.x), ah / Math.abs(c.y - a.y)) / 512));
+    var zoom = Math.min(12, Math.log2(Math.min(aw / Math.abs(c.x - a.x), ah / Math.abs(c.y - a.y)) / 512));
     var ws = 512 * Math.pow(2, zoom);
     var cx = (a.x + c.x) / 2 + (W / 2 - (pad.left + aw / 2)) / ws, cy = (a.y + c.y) / 2 + (H / 2 - (pad.top + ah / 2)) / ws;
     return { center: new maplibregl.MercatorCoordinate(cx, cy).toLngLat(), zoom: zoom, bearing: 0, pitch: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 } };
@@ -200,7 +200,7 @@ function addWaddenLayers(map) {
     // Ferry route from the basemap's own OpenStreetMap tiles (Protomaps: roads/kind = ferry; OpenMapTiles: transportation/class = ferry)
     var src = Object.keys(map.getStyle().sources).find(function (k) { return map.getStyle().sources[k].type === 'vector'; });
     if (src) {
-        [['roads', ['==', ['get', 'kind'], 'ferry']], ['transportation', ['==', ['get', 'class'], 'ferry']]].forEach(function (o, k) {
+        [['roads', ['in', ['get', 'kind'], ['literal', ['ferry', 'ferry_route']]]], ['transportation', ['==', ['get', 'class'], 'ferry']]].forEach(function (o, k) {
             try {
                 map.addLayer({ id: k ? 'ferry-casing-omt' : 'ferry-casing', type: 'line', source: src, 'source-layer': o[0], filter: o[1],
                     layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 6, 'line-opacity': 0 } }, before);
