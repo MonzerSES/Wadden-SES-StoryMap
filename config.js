@@ -1,5 +1,5 @@
 var WADDEN_DARK = (typeof WADDEN_THEME !== 'undefined' && WADDEN_THEME === 'dark');
-// Where does the Wadden Sea end? – Wadden Sea SES Portal
+// Where does the Wadden Sea Region end? – Wadden Sea SES Portal
 // Story configuration for the MapLibre storytelling template (opengeos/maplibre-gl-storymaps).
 // Layers are defined in layers.js; each chapter lists the layers it shows (layers: [[id, opacity], ...]).
 
@@ -126,14 +126,14 @@ var config = {
                 '<tr><td>LAU</td><td>Municipalities (Gemeenten)</td><td>Municipalities (Gemeinden)</td><td>Municipalities (Kommuner)</td></tr>' +
                 '<tr><td>NUTS 3</td><td>COROP regions</td><td>Kreise</td><td>Landsdele</td></tr>' +
                 '<tr><td>NUTS 2</td><td>Provinces</td><td>Regierungsbezirke</td><td>Regioner</td></tr></table>' +
-                'The map shows the larger units of the default definition (thick lines) and the municipalities inside them (thin lines). In all three definitions, Denmark is represented by the same four municipalities: Tønder, Esbjerg, Fanø and Varde.'
+                'The map shows the larger units of the default definition (thick lines) and, inside them, the coastal municipalities of the narrow definition (thin lines). In all three definitions, Denmark is represented by the same four municipalities: Tønder, Esbjerg, Fanø and Varde.'
         }),
         chapter({
             id: 'sea', legend: 'sea', location: { center: [7.0, 54.1], zoom: 6.3, pitch: 0, bearing: 0 },
             layers: [['nm24-fill', 0.18], ['nm12-fill', 0.2], ['nm24-line', 1], ['nm12-line', 1]],
             title: 'Maritime zones at sea',
             html: '<span class="wad-tag">4 · Building blocks</span><br>' +
-                'At sea there are no municipalities, so the definitions use maritime zones from Marine Regions instead: the territorial sea up to <b>12 nautical miles</b> (22 km) from the coast, and the contiguous zone up to <b>24 nautical miles</b> (44 km).<br><br>' +
+                'At sea there are no municipalities, so the definitions use maritime zones from Marine Regions instead: the territorial sea up to <b>12 nautical miles</b> (22 km) and the contiguous zone up to <b>24 nautical miles</b> (44 km). Both are measured from the baseline, which in the Wadden Sea runs largely along the outer side of the islands.<br><br>' +
                 'The narrow definition uses a third, ecological line at sea: the Wadden Sea itself, shown at the start of the story.'
         }),
         photoPage({ id: 'part-people', photo: 'people', part: 'Part 3', title: 'Three ways to draw the line',

@@ -35,7 +35,7 @@ var LEGEND_ITEMS = {
     wsrLine: ['WSR by height (outline)', lineSwatch(C.wsr, 'solid', 2)],
     eq: ['Ecological quality: 0 (degraded) → 1 (intact)', 'background:linear-gradient(90deg,' + (WADDEN_DARK_MAP ? '#1b2622,#1f3a2e,#25553a,#2f7344,#4c9a4f,#86c25f,#d4ee8a' : '#f7fcf5,#c7e9c0,#a1d99b,#74c476,#41ab5d,#238b45,#00441b') + ');box-shadow:inset 0 0 0 1px #888;flex-basis:60px'],
     unitsDef: ['Default units (NUTS 3 / LAU)', fillSwatch(C.units, WADDEN_DARK_MAP ? .55 : .9, C.unitsEdge)],
-    munis: ['Municipalities (LAU)', lineSwatch(C.unitsEdge, 'solid', 1)],
+    munis: ['Coastal municipalities (LAU)', lineSwatch(C.unitsEdge, 'solid', 1)],
     nm12: ['12 nautical miles', lineSwatch(C.z12, 'dashed', 2)],
     nm24: ['24 nautical miles', lineSwatch(C.z24, 'dotted', 2.5)],
     units: ['SES land units', fillSwatch(C.units, WADDEN_DARK_MAP ? .55 : .9, C.unitsEdge)],
