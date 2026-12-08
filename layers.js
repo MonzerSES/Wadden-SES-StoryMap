@@ -3,9 +3,12 @@
 // Every layer starts at opacity 0; the chapters in config.js fade them in and out.
 
 var WADDEN_DARK_MAP = (typeof WADDEN_THEME !== 'undefined' && WADDEN_THEME === 'dark');
+// Michael 11 and 14: stronger blues on the light (blue-grey) sea; lighter zones on the dark map.
 var WADDEN_COLORS = {
     units: '#fce4ac', unitsEdge: '#bea064',
-    wsr: '#4f86b0', z12: '#3d6f8e', z24: '#6f93aa',
+    wsr: WADDEN_DARK_MAP ? '#6fa8d6' : '#2a6496',
+    z12: WADDEN_DARK_MAP ? '#8fc1e3' : '#1e4f77',
+    z24: WADDEN_DARK_MAP ? '#c3dcee' : '#4a7fa6',
     baptist: '#2f8f83', coast: '#b5651d',
     broad: '#CC79A7', def: WADDEN_DARK_MAP ? '#56B4E9' : '#0072B2', narrow: '#D55E00'
 };
@@ -19,17 +22,18 @@ function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n 
 var LEGEND_ITEMS = {
     wsr: ['WSR by height (−10 m to +5 m)', fillSwatch(C.wsr, .35, C.wsr)],
     wsrLine: ['WSR by height (outline)', lineSwatch(C.wsr, 'solid', 2)],
-    eq: ['Ecological quality: 0 (degraded) → 1 (intact)', 'background:linear-gradient(90deg,#f7fcf5,#c7e9c0,#a1d99b,#74c476,#41ab5d,#238b45,#00441b);box-shadow:inset 0 0 0 1px #bbb;flex-basis:60px'],
-    unitsDef: ['Default units (NUTS 3 / LAU)', fillSwatch(C.units, .9, C.unitsEdge)],
+    eq: ['Ecological quality: 0 (degraded) → 1 (intact)', 'background:linear-gradient(90deg,' + (WADDEN_DARK_MAP ? '#1b2622,#1f3a2e,#25553a,#2f7344,#4c9a4f,#86c25f,#d4ee8a' : '#f7fcf5,#c7e9c0,#a1d99b,#74c476,#41ab5d,#238b45,#00441b') + ');box-shadow:inset 0 0 0 1px #888;flex-basis:60px'],
+    unitsDef: ['Default units (NUTS 3 / LAU)', fillSwatch(C.units, WADDEN_DARK_MAP ? .55 : .9, C.unitsEdge)],
     munis: ['Municipalities (LAU)', lineSwatch(C.unitsEdge, 'solid', 1)],
     nm12: ['12 nautical miles', lineSwatch(C.z12, 'dashed', 2)],
     nm24: ['24 nautical miles', lineSwatch(C.z24, 'dotted', 2.5)],
-    units: ['SES land units', fillSwatch(C.units, .9, C.unitsEdge)],
-    sea24: ['Sea: up to 24 NM', fillSwatch(C.z24, .3)],
-    sea12: ['Sea: up to 12 NM', fillSwatch(C.z12, .28)],
+    units: ['SES land units', fillSwatch(C.units, WADDEN_DARK_MAP ? .55 : .9, C.unitsEdge)],
+    sea24: ['Sea: up to 24 NM', fillSwatch(C.z24, .35)],
+    sea12: ['Sea: up to 12 NM', fillSwatch(C.z12, .35)],
     baptist: ['Sea: Wadden Sea (Baptist et al. 2019)', fillSwatch(C.baptist, .35, C.baptist)],
     coast: ['10 km from the coastline', fillSwatch(C.coast, .18, C.coast)],
     broad: ['Broad SES (dashed)', lineSwatch(C.broad, 'dashed', 4)],
+    broadWide: ['Broad SES (dashed, wide)', lineSwatch(C.broad, 'dashed', 6)],
     def: ['Default SES (solid)', lineSwatch(C.def, 'solid', 4)],
     narrow: ['Narrow SES (dotted)', lineSwatch(C.narrow, 'dotted', 4)]
 };
@@ -45,7 +49,7 @@ var CHAPTER_LEGENDS = {
     broad: ['units', 'sea24', 'broad'],
     'default': ['units', 'sea12', 'def'],
     narrow: ['units', 'baptist', 'coast', 'narrow'],
-    compare: ['broad', 'def', 'narrow', 'wsr']
+    compare: ['broadWide', 'def', 'narrow', 'wsr']
 };
 
 function setLegend(keys) {
@@ -74,11 +78,18 @@ window.legend_none = function () { setLegend([]); };
         'background:linear-gradient(180deg,rgba(10,32,45,.45),rgba(10,32,45,.78))' + (config.heroImage ? ',url(\'' + config.heroImage + '\') center/cover' : '') + ' !important;color:#fff !important;text-align:center}',
         '#header .wad-credit{position:absolute;right:14px;bottom:10px}',
         // Michael 4: full-screen photo pages between the parts
+        // Michael 5: only the active chapter is visible, so the next title does not float over the map
+        '.step{transition:opacity .45s ease}',
+        '.step:not(.active):not(.wad-photo-step){opacity:0 !important}',
+        '.step.active{opacity:1 !important}',
         '.step.wad-photo-step{opacity:1 !important;padding-bottom:0 !important}',
         '.step.wad-photo-step > div{background:none !important;padding:0 !important}',
         '.step.wad-photo-step p{margin:0}',
-        '.wad-photo{position:relative;height:100vh;width:100%;background-size:cover;background-position:center;display:flex;align-items:flex-end}',
-        '.wad-photo-text{color:#fff;padding:0 6vw 12vh;max-width:820px;text-shadow:0 2px 14px rgba(0,0,0,.45)}',
+        // Michael 1: '.step' in front, so these rules beat the template's '.step div{padding:25px 50px}' (no sideways scroll)
+        '.step .wad-photo{position:relative;height:100vh;width:100%;box-sizing:border-box;padding:0 !important;background-size:cover;background-position:center;display:flex;align-items:flex-end}',
+        '.step .wad-photo-text{color:#fff;padding:0 6vw 12vh !important;max-width:820px;box-sizing:border-box;text-shadow:0 2px 14px rgba(0,0,0,.45)}',
+        '.step .wad-credit{padding:0 !important}',
+        'body{overflow-x:hidden}',
         '.wad-photo-text h2{font-family:var(--serif);font-size:clamp(2.1rem,5vw,3.8rem);line-height:1.08;margin:.2em 0 .35em}',
         '.wad-photo-text p{font-size:clamp(1rem,1.6vw,1.3rem) !important;line-height:1.5 !important;opacity:.95}',
         '.wad-part{font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}',
@@ -88,8 +99,10 @@ window.legend_none = function () { setLegend([]); };
         '#header p{font-size:14px;line-height:1.6;opacity:.8;white-space:pre-line;padding:0 !important}',
         '#header::after{content:"Scroll to begin  \\2193";margin-top:6vh;font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}',
         '.step h3{font-family:var(--serif);font-size:1.7rem !important;line-height:1.2;font-weight:700;margin:0 0 .45em !important}',
+        // Michael 6: chapter label above the title, in an accent colour
+        '.wad-label{display:block;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:0 0 .35em;color:' + (dark ? '#8fd0e8' : '#1d6f8f') + '}',
         '.step div{font-size:16.5px !important;line-height:1.6 !important}',
-        '#footer{font-size:12.5px}',
+        '#footer{font-size:12.5px;position:relative;z-index:7 !important}',  // Michael 9: the footer covers the legend
         '#legend{position:fixed;right:12px;bottom:34px;z-index:6;background:#fff;color:#333;border-radius:6px;padding:10px 12px;',
         'font:13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:270px;max-height:45vh;overflow:auto}',
         '#legend:empty{display:none}',
@@ -101,8 +114,20 @@ window.legend_none = function () { setLegend([]); };
         '.step table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}',
         '.step th,.step td{text-align:left;padding:4px 6px 4px 0;border-bottom:1px solid #ddd;vertical-align:top}',
         '.wad-tag{display:inline-block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#777}',
-        '@media (max-width:750px){#legend{left:10px;right:auto;top:10px;bottom:auto;font-size:11px;max-width:60vw}#inset-map{display:none}}'
-    ].concat(dark ? [
+        // Michael 3 and 4: on phones the legend sits at the bottom; text boxes get 16 px margins and a smaller table font
+        '@media (max-width:750px){#legend{left:10px;right:10px;bottom:10px;top:auto;font-size:11px;max-width:none;max-height:28vh}#inset-map{display:none}',
+        '.lefty,.righty,.centered{width:auto !important;margin:0 8px !important}',
+        '.fully{width:100% !important;margin:0 !important}',
+        '.step:not(.wad-photo-step) > div{padding:14px 16px !important}',
+        '.step div{font-size:15.5px !important}',
+        '.step table{font-size:11.5px;table-layout:fixed;word-wrap:break-word}.step th,.step td{padding:3px 4px 3px 0}',
+        '.step .wad-stats b{font-size:16px}',
+        '.step .wad-photo-text{padding:0 18px 12vh !important}}'
+    ].concat(!dark ? [
+        // Michael 12: light text boxes like the dark ones, with darker headings (not on the photo pages)
+        '.step:not(.wad-photo-step) > div.light{background:rgba(255,255,255,.88) !important;color:#2b3640 !important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(20,48,58,.08);border-radius:8px;box-shadow:0 6px 22px rgba(20,40,55,.16)}',
+        '.step:not(.wad-photo-step) h3{color:#14232c}'
+    ] : []).concat(dark ? [
         '.step > div.dark{background:rgba(16,24,32,.78) !important;color:#e8eef2 !important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.08);border-radius:8px}',
         '.step .wad-stats{border-top-color:#cfd8de !important;border-bottom-color:rgba(255,255,255,.15) !important}',
         '.step .wad-stats > div{color:#a9b6bf !important}', '.step .wad-stats b{color:#fff !important}',
@@ -116,10 +141,56 @@ window.legend_none = function () { setLegend([]); };
 // Michael 2: a calmer basemap. Hide small places, roads and POI names; keep and soften the bigger place names.
 function calmBasemap(map) {
     var hide = /(village|hamlet|suburb|neighbourhood|quarter|poi|road|street|housenum|transit|aeroway|rail|ferry|waterway)/i;
-    (map.getStyle().layers || []).forEach(function (l) {
-        if (l.type !== 'symbol') return;
-        if (hide.test(l.id)) { map.setLayoutProperty(l.id, 'visibility', 'none'); return; }
-        try { map.setPaintProperty(l.id, 'text-opacity', 0.6); } catch (e) {}
+    var layers = map.getStyle().layers || [];
+    function paint(id, prop, val) { try { map.setPaintProperty(id, prop, val); } catch (e) {} }
+    layers.forEach(function (l) {
+        if (l.type === 'symbol') {
+            if (hide.test(l.id)) { map.setLayoutProperty(l.id, 'visibility', 'none'); return; }
+            paint(l.id, 'text-opacity', 0.6);
+            return;
+        }
+        var id = l.id.toLowerCase(), isWater = /water|ocean|sea|lake|river/.test(id) && !/shadow|label/.test(id);
+        if (WADDEN_DARK_MAP) {
+            // Michael 13: recolour Dark Matter like a dark grey canvas: land #3b3c3c, water #1d2224, borders #55585a
+            if (l.type === 'background') paint(l.id, 'background-color', '#3b3c3c');
+            else if (l.type === 'fill' && isWater) paint(l.id, 'fill-color', '#1d2224');
+            else if (l.type === 'line' && isWater) paint(l.id, 'line-color', '#1d2224');
+            else if (l.type === 'fill' && /landcover|landuse|park|wood|forest|grass|green|wetland|sand|beach|residential|industrial|building|aeroway|pitch|cemetery|hospital|school/.test(id)) paint(l.id, 'fill-color', '#404141');
+            else if (l.type === 'line' && /boundary|admin|border/.test(id)) paint(l.id, 'line-color', '#55585a');
+            else if (l.type === 'line' && /road|street|highway|bridge|tunnel|rail|path/.test(id)) paint(l.id, 'line-color', '#4a4b4b');
+        } else {
+            // Michael 11: a soft blue-grey sea in the light version
+            if (l.type === 'fill' && isWater) paint(l.id, 'fill-color', '#c9d9e3');
+            else if (l.type === 'line' && isWater) paint(l.id, 'line-color', '#c9d9e3');
+        }
+    });
+    addTidalFlats(map, layers);
+}
+
+// Michael 13 (and 11): the tidal flats, gullies and the Dollard from the basemap's own vector tiles, drawn right above the water.
+// The CARTO styles have used two tile schemas (Protomaps: landuse/kind; OpenMapTiles: landcover/class); a filter for each is added,
+// and the one whose source layer is not in the tiles simply draws nothing.
+function addTidalFlats(map, layers) {
+    var color = WADDEN_DARK_MAP ? '#4a5257' : '#dfe2dc';
+    var lastWater = -1;
+    layers.forEach(function (l, i) { if (l.type === 'fill' && /water|ocean|sea/.test(l.id.toLowerCase())) lastWater = i; });
+    if (lastWater < 0) return;
+    var before = layers[lastWater + 1] ? layers[lastWater + 1].id : undefined;
+    var vec = {};
+    layers.forEach(function (l) { if (l.source && l['source-layer']) (vec[l.source] = vec[l.source] || {})[l['source-layer']] = true; });
+    Object.keys(vec).forEach(function (srcId, k) {
+        var opts = [
+            { sl: 'landuse', filter: ['in', ['get', 'kind'], ['literal', ['wetland', 'sand', 'beach', 'tidalflat', 'mud']]] },
+            { sl: 'landcover', filter: ['any', ['in', ['get', 'class'], ['literal', ['wetland', 'sand']]], ['in', ['get', 'subclass'], ['literal', ['tidalflat', 'mud', 'beach']]]] },
+            { sl: 'natural', filter: ['in', ['get', 'kind'], ['literal', ['wetland', 'sand', 'beach', 'tidalflat', 'mud']]] }
+        ];
+        opts.forEach(function (o, j) {
+            if (!vec[srcId][o.sl] && !(o.sl === 'landuse' && /protomaps/i.test(srcId))) return;
+            try {
+                map.addLayer({ id: 'wad-tidalflats-' + k + '-' + j, type: 'fill', source: srcId, 'source-layer': o.sl, filter: o.filter,
+                    paint: { 'fill-color': color, 'fill-opacity': WADDEN_DARK_MAP ? 1 : 0.9 } }, before);
+            } catch (e) {}
+        });
     });
 }
 
@@ -130,7 +201,7 @@ function padView(map) {
         var wide = window.innerWidth > 750;
         return Object.assign({}, o, {
             padding: wide ? { left: Math.round(window.innerWidth * 0.40), right: 30, top: 30, bottom: 30 }
-                          : { left: 0, right: 0, top: 30, bottom: Math.round(window.innerHeight * 0.40) },
+                          : { left: 0, right: 0, top: Math.round(window.innerHeight * 0.45), bottom: 30 },  // Michael 2: the text covers the top on phones
             zoom: (o.zoom || 6) - (wide ? 0 : 1.2)
         });
     }
@@ -142,6 +213,12 @@ function markPhotoPages() {
     (config.chapters || []).forEach(function (c) {
         var el = document.getElementById(c.id);
         if (c.photo && el) el.classList.add('wad-photo-step');
+        var h = el && el.querySelector('h3');
+        if (c.label && h && !el.querySelector('.wad-label')) {
+            var lab = document.createElement('span'); lab.className = 'wad-label'; lab.textContent = c.label;
+            if (c.labelColor) lab.style.color = (WADDEN_DARK_MAP && c.labelColor === '#0072B2') ? '#56B4E9' : c.labelColor;
+            h.parentNode.insertBefore(lab, h);
+        }
     });
     var h = document.getElementById('header');
     if (h && config.heroCredit && !h.querySelector('.wad-credit')) {
@@ -164,7 +241,8 @@ function addWaddenLayers(map) {
         'ses_broader', 'ses_default', 'ses_narrow'].forEach(src);
 
     // Ecological quality of the WSR (100 m, Web Mercator PNG placed by its four corners).
-    map.addSource('eq_quality', { type: 'image', url: './data/eq_quality.png', coordinates: [[4.275103, 55.664135], [9.90215, 55.664135], [9.90215, 52.686091], [4.275103, 52.686091]] });
+    // Michael 15: a separate dark-theme image in which intact areas are the brightest
+    map.addSource('eq_quality', { type: 'image', url: WADDEN_DARK_MAP ? './data/eq_quality_dark.png' : './data/eq_quality.png', coordinates: [[4.275103, 55.664135], [9.90215, 55.664135], [9.90215, 52.686091], [4.275103, 52.686091]] });
     map.addLayer({ id: 'eq-raster', type: 'raster', source: 'eq_quality',
         paint: { 'raster-opacity': 0, 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } }, before);
 
@@ -195,6 +273,7 @@ function addWaddenLayers(map) {
     line('baptist-line', 'baptist_wadden', C.baptist, 1);
     line('coast10-line', 'coast10km', C.coast, 1, [3, 2]);
     line('wsr-line', 'wsr_height', C.wsr, 1);
+    line('ses-broader-wide', 'ses_broader', C.broad, 6, [2.5, 1.4]);  // Michael 8: wider underneath default in the comparison
     line('ses-broader', 'ses_broader', C.broad, 3, [3, 1.6]);
     line('ses-default', 'ses_default', C.def, 3);
     line('ses-narrow', 'ses_narrow', C.narrow, 3.4, [0.1, 1.8], true);

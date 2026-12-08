@@ -1,36 +1,51 @@
+var WADDEN_DARK = (typeof WADDEN_THEME !== 'undefined' && WADDEN_THEME === 'dark');
 // Where does the Wadden Sea end? – Wadden Sea SES Portal
 // Story configuration for the MapLibre storytelling template (opengeos/maplibre-gl-storymaps).
 // Layers are defined in layers.js; each chapter lists the layers it shows (layers: [[id, opacity], ...]).
 
 // Every project layer from layers.js. Each chapter sets all of them on entry (its own layers on, the rest off),
 // so a layer shared by two chapters in a row never blinks out when the previous chapter exits.
-var ALL_LAYERS = ['eq-raster', 'nm24-fill', 'nm12-fill', 'baptist-fill', 'wsr-fill', 'units-broader-fill', 'units-default-fill', 'units-narrow-fill',
+var ALL_LAYERS = ['eq-raster', 'ses-broader-wide', 'nm24-fill', 'nm12-fill', 'baptist-fill', 'wsr-fill', 'units-broader-fill', 'units-default-fill', 'units-narrow-fill',
     'coast10-fill', 'units-narrow-line', 'units-default-line', 'units-broader-line', 'nm24-line', 'nm12-line', 'baptist-line',
     'coast10-line', 'wsr-line', 'ses-broader', 'ses-default', 'ses-narrow'];
-// Photos from Wikimedia Commons (free licences; credits on each page and in the footer).
-function commons(file) { return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=1920'; }
+// Photos from Wikimedia Commons, kept in the repository as compressed copies (1920 px) in data/photos (Michael 10).
+// Each photo links to its own file page and licence version (credits on each page and in the footer).
+var LICENCES = { '3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', '4.0': 'https://creativecommons.org/licenses/by-sa/4.0/' };
 var PHOTOS = {
-    hero: { file: '13-09-29-nordfriesisches-wattenmeer-RalfR-15.jpg', credit: 'Neuwerk in the German Wadden Sea. Photo: Ralf Roletschek, CC BY-SA 3.0, Wikimedia Commons' },
-    landscape: { file: 'Uniek_door_eb_en_vloed_steeds_wisselend_kweldergebied._Locatie,_Noarderleech_Provincie_Friesland_26.jpg', credit: 'Salt marsh at Noarderleech, Fryslân. Photo: Dominicus Johannes Bergsma, CC BY-SA 4.0, Wikimedia Commons' },
-    lines: { file: 'Dornumersiel_aerial-2.jpg', credit: 'Dornumersiel, East Frisia: dike, harbour and polders. Photo: El Grafo, retouched by Saibo, CC BY-SA 3.0, Wikimedia Commons' },
-    people: { file: 'Harlingen._Zicht_op_de_Noorderhaven._12-07-2021._(actm.)_01.jpg', credit: 'The Noorderhaven in Harlingen. Photo: Agnes Monkelbaan, CC BY-SA 4.0, Wikimedia Commons' }
+    hero: { src: './data/photos/neuwerk.jpg', file: '13-09-29-nordfriesisches-wattenmeer-RalfR-15.jpg', lic: '3.0',
+        credit: 'Neuwerk in the German Wadden Sea. Photo: Ralf Roletschek, CC BY-SA 3.0, Wikimedia Commons' },
+    landscape: { src: './data/photos/noarderleech.jpg', file: 'Uniek_door_eb_en_vloed_steeds_wisselend_kweldergebied._Locatie,_Noarderleech_Provincie_Friesland_26.jpg', lic: '4.0',
+        credit: 'Salt marsh at Noarderleech, Fryslân. Photo: Dominicus Johannes Bergsma, CC BY-SA 4.0, Wikimedia Commons' },
+    lines: { src: './data/photos/dornumersiel.jpg', file: 'Dornumersiel_aerial-2.jpg', lic: '3.0',
+        credit: 'Dornumersiel, East Frisia: dike, harbour and polders. Photo: El Grafo, retouched by Saibo, CC BY-SA 3.0, Wikimedia Commons' },
+    people: { src: './data/photos/harlingen.jpg', file: 'Harlingen._Zicht_op_de_Noorderhaven._12-07-2021._(actm.)_01.jpg', lic: '4.0',
+        credit: 'The Noorderhaven in Harlingen. Photo: Agnes Monkelbaan, CC BY-SA 4.0, Wikimedia Commons' }
 };
 // A full-screen photo page between the parts (Michael 4): a big title over a photo, no map layers.
 function photoPage(o) {
     var p = PHOTOS[o.photo];
     return {
         id: o.id, alignment: 'full', hidden: false, title: '', image: '', photo: true,
-        description: '<div class="wad-photo" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 35%,rgba(0,0,0,.62)),url(\'' + commons(p.file) + '\')">' +
+        description: '<div class="wad-photo" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 35%,rgba(0,0,0,.62)),url(\'' + p.src + '\')">' +
             '<div class="wad-photo-text"><span class="wad-part">' + o.part + '</span><h2>' + o.title + '</h2><p>' + o.lead + '</p></div>' +
             '<span class="wad-credit">' + p.credit + '</span></div>',
         location: o.location, mapAnimation: 'jumpTo', rotateAnimation: false, callback: 'legend_none',
         onChapterEnter: ALL_LAYERS.map(function (id) { return { layer: id, opacity: 0, duration: 400 }; }), onChapterExit: []
     };
 }
+// Michael 6: the chapter label ("1 · The question", "Definition 1 of 3") goes above the title, in an accent colour.
+// The label is taken from the start of the chapter text; layers.js puts it in front of the title.
+// Michael 14: land units dimmer in the dark version.
 function chapter(o) {
-    var on = {}; o.layers.forEach(function (l) { on[l[0]] = l[1]; });
+    var on = {}; o.layers.forEach(function (l) {
+        var op = l[1];
+        if (WADDEN_DARK && /^units-.*-fill$/.test(l[0])) op = Math.min(op, 0.55);
+        on[l[0]] = op;
+    });
+    var m = o.html.match(/^<span class="wad-tag"(?: style="color:(#[0-9A-Fa-f]{6})")?>(.*?)<\/span><br>/);
     return {
-        id: o.id, alignment: 'left', hidden: false, title: o.title, image: '', description: o.html,
+        id: o.id, alignment: 'left', hidden: false, title: o.title, image: '', description: m ? o.html.slice(m[0].length) : o.html,
+        label: m ? m[2] : '', labelColor: m ? (m[1] || '') : '',
         location: o.location, mapAnimation: 'flyTo', rotateAnimation: false,
         callback: 'legend_' + o.legend,
         onChapterEnter: ALL_LAYERS.map(function (id) { return { layer: id, opacity: on[id] || 0, duration: 800 }; }),
@@ -39,7 +54,6 @@ function chapter(o) {
 }
 var OVERVIEW = { center: [7.1, 53.95], zoom: 6.2, pitch: 0, bearing: 0 };
 
-var WADDEN_DARK = (typeof WADDEN_THEME !== 'undefined' && WADDEN_THEME === 'dark');
 var config = {
     style: WADDEN_DARK ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
                        : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
@@ -51,7 +65,7 @@ var config = {
     insetZoom: 3,
     insetOptions: { markerColor: '#D55E00' },
     theme: WADDEN_DARK ? 'dark' : 'light',
-    heroImage: commons(PHOTOS.hero.file),
+    heroImage: PHOTOS.hero.src,
     heroCredit: PHOTOS.hero.credit,
     use3dTerrain: false,
     auto: false,
@@ -62,8 +76,9 @@ var config = {
         '<a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Territorial_typologies_manual_-_coastal_areas" target="_blank">Eurostat coastal typology</a>; ' +
         'maritime zones from Marine Regions; Wadden Sea area from Baptist et al. (2019), Mendeley Data; WSR by height from the project data; ecological quality from GLOBIO (MSA, land), the Water Framework Directive (WISE, EEA; coastal and transitional water) and OSPAR (sea). Areas measured in ETRS89 / UTM zone 32N.<br>' +
         'Photos from Wikimedia Commons: ' + [PHOTOS.hero, PHOTOS.landscape, PHOTOS.lines, PHOTOS.people].map(function (p) {
-            return '<a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.file) + '" target="_blank">' + p.credit.replace(', Wikimedia Commons', '') + '</a>'; }).join('; ') +
-        ' (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA</a>).<br>' +
+            var c = p.credit.replace(', Wikimedia Commons', '').replace(', CC BY-SA ' + p.lic, '');
+            return '<a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.file) + '" target="_blank">' + c + '</a>, ' +
+                '<a href="' + LICENCES[p.lic] + '" target="_blank">CC BY-SA ' + p.lic + '</a>'; }).join('; ') + '.<br>' +
         'Basemap © OpenStreetMap contributors © CARTO. Built with the <a href="https://github.com/opengeos/maplibre-gl-storymaps" target="_blank">MapLibre storytelling template</a>.',
     chapters: [
         chapter({
@@ -93,9 +108,9 @@ var config = {
                 'Inside the Wadden Sea Region we mapped <b>ecological quality</b> for every 100 m cell, from 0 (degraded) to 1 (intact, as nature without human pressure). There is no single source for land, water and sea, so each domain uses its own:' +
                 '<table><tr><th>Domain</th><th>Source</th><th>Mean</th></tr>' +
                 '<tr><td>Land</td><td>GLOBIO mean species abundance (MSA)</td><td>0.27</td></tr>' +
-                '<tr><td>Water</td><td>WFD ecological status</td><td>0.69</td></tr>' +
-                '<tr><td>Sea</td><td>OSPAR assessments</td><td>0.56</td></tr></table>' +
-                'Quality is low on the farmland of the mainland and high on the islands, the salt marshes and in the Wadden Sea itself. This map is one of the three ingredients of the Nature Points of the region.'
+                '<tr><td>Water</td><td>WFD ecological status of each water body</td><td>0.31</td></tr>' +
+                '<tr><td>Sea</td><td>WFD status inside the coastal water bodies; OSPAR seabed condition further out</td><td>0.44</td></tr></table>' +
+                'Quality is low on the farmland of the mainland and in the Wadden Sea and coastal waters, where the Water Framework Directive rates the water bodies moderate to bad. It is higher on the islands, in the salt marshes and dunes and further out at sea. This map is one of the three ingredients of the Nature Points of the region.'
         }),
         photoPage({ id: 'part-lines', photo: 'lines', part: 'Part 2', title: 'Lines on land and at sea',
             lead: 'Dikes, harbours and municipal borders: the building blocks people use to draw the Wadden Sea on a map.',
@@ -124,12 +139,12 @@ var config = {
             lead: 'From the regional economy to the coastal communities: three definitions of the Wadden Sea as a social-ecological system.',
             location: { center: [7.1, 53.85], zoom: 6.1, pitch: 0, bearing: 0 } }),
         chapter({
-            id: 'broad', legend: 'broad', location: { center: [7.1, 53.85], zoom: 6.1, pitch: 0, bearing: 0 },
+            id: 'broad', legend: 'broad', location: { center: [5.05, 52.85], zoom: 7.6, pitch: 0, bearing: 0 },
             layers: [['units-broader-fill', 0.85], ['units-broader-line', 1], ['nm24-fill', 0.3], ['nm12-fill', 0.15], ['ses-broader', 1]],
             title: 'Broad: the regional scale',
             html: '<span class="wad-tag" style="color:#CC79A7">Definition 1 of 3</span><br>' +
                 '<b>Land:</b> 4 Dutch provinces (Groningen, Fryslân, Noord-Holland, Flevoland), 18 German Kreise and 4 Danish municipalities. <b>Sea:</b> up to 24 nautical miles.<br><br>' +
-                'The broad definition takes in the regional economies around the Wadden Sea, including Groningen, Bremen, Hamburg and, through the province of Noord-Holland, Amsterdam.' +
+                'The broad definition takes in the regional economies around the Wadden Sea, including Groningen, Bremen, Hamburg and, through the province of Noord-Holland, Amsterdam. The map zooms in on Noord-Holland: the whole province is included, from Den Helder down to Amsterdam.' +
                 '<div class="wad-stats"><div><b>65,304</b>km² in total</div><div><b>29,010</b>km² land</div><div><b>36,294</b>km² sea</div></div>'
         }),
         chapter({
@@ -142,17 +157,17 @@ var config = {
                 '<div class="wad-stats"><div><b>47,667</b>km² in total</div><div><b>24,875</b>km² land</div><div><b>22,792</b>km² sea</div></div>'
         }),
         chapter({
-            id: 'narrow', legend: 'narrow', location: { center: [7.4, 54.05], zoom: 6.6, pitch: 0, bearing: 0 },
+            id: 'narrow', legend: 'narrow', location: { center: [7.55, 53.6], zoom: 8.2, pitch: 0, bearing: 0 },
             layers: [['units-narrow-fill', 0.85], ['units-narrow-line', 0.9], ['baptist-fill', 0.35], ['baptist-line', 0.9], ['coast10-fill', 0.18], ['coast10-line', 0.8], ['ses-narrow', 1]],
             title: 'Narrow: the coastal communities',
             html: '<span class="wad-tag" style="color:#D55E00">Definition 3 of 3</span><br>' +
                 '<b>Land:</b> only coastal municipalities, following the Eurostat coastal typology: a municipality is coastal if it borders the coastline or has at least half of its area within 10 km of it. That gives 15 Dutch, 310 German and 4 Danish municipalities; German municipalities are much smaller than Dutch ones. <b>Sea:</b> the Wadden Sea itself, as mapped by Baptist et al. (2019).<br><br>' +
-                'The narrow definition covers the communities in direct contact with the Wadden Sea.' +
+                'The narrow definition covers the communities in direct contact with the Wadden Sea. The map zooms in on East Frisia, where the small German municipalities line the coast.' +
                 '<div class="wad-stats"><div><b>23,614</b>km² in total</div><div><b>15,712</b>km² land</div><div><b>7,902</b>km² sea</div></div>'
         }),
         chapter({
             id: 'compare', legend: 'compare', location: { center: [7.1, 53.85], zoom: 6.1, pitch: 0, bearing: 0 },
-            layers: [['ses-broader', 1], ['ses-default', 1], ['ses-narrow', 1], ['wsr-fill', 0.15]],
+            layers: [['ses-broader-wide', 1], ['ses-default', 1], ['ses-narrow', 1], ['wsr-fill', 0.15]],
             title: 'From broad to narrow',
             html: '<span class="wad-tag">5 · Side by side</span><br>' +
                 'From broad to narrow, the SES shrinks from 65,304 to 23,614 km². Most of the difference lies at sea, from 24 nautical miles to the Wadden Sea itself, and in the Dutch hinterland, from provinces to coastal municipalities.' +
