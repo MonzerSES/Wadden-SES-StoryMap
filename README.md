@@ -20,7 +20,6 @@ No Mapbox, no API keys. Basemaps: CARTO Positron and Dark Matter (© OpenStreetM
 | `layers.js` | Project layers, legend per chapter, styles, basemap recolouring, tidal flats, and fitting the map beside the text box |
 | `index.html`, `dark.html` | The template page (loads `layers.js`, calls `addWaddenLayers(map)` on load, legend box, movable map) |
 | `data/*.geojson` | Boundaries: SES definitions and their units, WSR by height, maritime zones, 10 km coastal zone, the Wadden Sea (Baptist et al. 2019) |
-| `data/eq_quality*.png` | Ecological quality, 100 m, light and dark colours (corrected WFD scores, December 2026) |
 | `data/wadden_ecotopes*.png` | Trilateral ecotope map of the Wadden Sea (Baptist et al. 2019), seven groups, light and dark colours |
 | `data/photos/` | Compressed copies (1920 px) of four Wikimedia Commons photos; credits and licences in the footer |
 

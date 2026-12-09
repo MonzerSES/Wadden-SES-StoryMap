@@ -74,7 +74,7 @@ var config = {
     byline: 'Monzer H. Sarker and Frans J. Sijtsma\nFaculty of Spatial Sciences, University of Groningen, The Netherlands\nWadden Sea SES Portal · November 2026 · Draft',
     footer: 'Sources: administrative units from GISCO / Eurostat (LAU 2024, NUTS) and Statistics Netherlands (CBS); coastal municipalities after the ' +
         '<a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Territorial_typologies_manual_-_coastal_areas" target="_blank">Eurostat coastal typology</a>; ' +
-        'maritime zones from Marine Regions; Wadden Sea area and ecotopes from the trilateral ecotope map of Baptist et al. (2019), Mendeley Data; WSR by height from the project data; ecological quality from GLOBIO (MSA, land), the Water Framework Directive (WISE, EEA; coastal and transitional water) and OSPAR (sea). Areas measured in ETRS89 / UTM zone 32N.<br>' +
+        'maritime zones from Marine Regions; Wadden Sea area and ecotopes from the trilateral ecotope map of Baptist et al. (2019), Mendeley Data; WSR by height from the project data. Areas measured in ETRS89 / UTM zone 32N.<br>' +
         'Photos from Wikimedia Commons: ' + [PHOTOS.hero, PHOTOS.landscape, PHOTOS.lines, PHOTOS.people].map(function (p) {
             var c = p.credit.replace(', Wikimedia Commons', '').replace(', CC BY-SA ' + p.lic, '');
             return '<a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.file) + '" target="_blank">' + c + '</a>, ' +
@@ -100,18 +100,6 @@ var config = {
             html: '<span class="wad-tag">2 · The reference</span><br>' +
                 'Our starting point is the Wadden Sea Region defined by height: all land and sea between 10 metres below and 5 metres above sea level along the coast. It covers <b>36,753 km²</b>, with the tidal flats, the islands, the salt marshes, the low-lying coastal polders and the shallow sea in front of the islands.<br><br>' +
                 'This is the <b>physical-geographical core</b> around the current Wadden Sea: on land it takes in the low-lying areas where the sea or the coast used to be, shaped by the sea over a long history. The line follows the landscape, not administration. It is the reference that the three SES definitions are compared with.'
-        }),
-        chapter({
-            id: 'quality', legend: 'quality', location: { center: [7.2, 53.95], zoom: 6.5, pitch: 0, bearing: 0 },
-            layers: [['eq-raster', 0.95], ['wsr-line', 1]],
-            title: 'Ecological quality of the region',
-            html: '<span class="wad-tag">2 · The reference</span><br>' +
-                'Inside the Wadden Sea Region we mapped <b>ecological quality</b> for every 100 m cell, from 0 (degraded) to 1 (intact, as nature without human pressure). There is no single source for land, water and sea, so each domain uses its own:' +
-                '<table><tr><th>Domain</th><th>Source</th><th>Mean</th></tr>' +
-                '<tr><td>Land</td><td>GLOBIO mean species abundance (MSA)</td><td>0.27</td></tr>' +
-                '<tr><td>Water</td><td>WFD ecological status of each water body</td><td>0.31</td></tr>' +
-                '<tr><td>Sea</td><td>WFD status inside the coastal water bodies; OSPAR seabed condition further out</td><td>0.44</td></tr></table>' +
-                'Quality is low on the farmland of the mainland and in the Wadden Sea and coastal waters, where the Water Framework Directive rates the water bodies moderate to bad. It is higher on the islands, in the salt marshes and dunes and further out at sea.'
         }),
         photoPage({ id: 'part-lines', photo: 'lines', part: 'Part 2', title: 'Lines on land and at sea',
             lead: 'Dikes, harbours and municipal borders: the building blocks people use to draw the Wadden Sea Region on a map.',
@@ -163,7 +151,7 @@ var config = {
         chapter({
             id: 'default', legend: 'default', location: { center: [7.1, 53.95], zoom: 6.3, pitch: 0, bearing: 0 },
             layers: [['units-default-fill', 0.85], ['units-default-line', 1], ['nm12-fill', 0.28], ['ses-default', 1]],
-            title: 'Default: one statistical level',
+            title: 'Default: the regional scale',
             html: '<span class="wad-tag" style="color:#0072B2">Definition 2 of 3</span><br>' +
                 '<b>Land:</b> 6 Dutch COROP regions (Kop van Noord-Holland, Noord-Friesland, Zuidwest-Friesland, Oost-Groningen, Delfzijl en omgeving, Overig Groningen), the same 18 German Kreise and 4 Danish municipalities. <b>Sea:</b> up to 12 nautical miles.<br><br>' +
                 'COROP regions and Kreise are both NUTS 3 regions, so the Dutch and German parts are built at the same statistical level. The default definition is relevant for the regional economy and regional governance.' +
@@ -172,7 +160,7 @@ var config = {
         chapter({
             id: 'broad', legend: 'broad', location: { center: [5.05, 52.85], zoom: 7.6, pitch: 0, bearing: 0 },
             layers: [['units-broader-fill', 0.85], ['units-broader-line', 1], ['nm24-fill', 0.3], ['nm12-fill', 0.15], ['ses-broader', 1]],
-            title: 'Broad: the regional scale',
+            title: 'Broad: the climate change scale',
             html: '<span class="wad-tag" style="color:#CC79A7">Definition 3 of 3</span><br>' +
                 '<b>Land:</b> 4 Dutch provinces (Groningen, Fryslân, Noord-Holland, Flevoland), 18 German Kreise and 4 Danish municipalities. <b>Sea:</b> up to 24 nautical miles.<br><br>' +
                 'The broad definition takes in whole provinces and Kreise, including Groningen, Bremen, Hamburg and, through the province of Noord-Holland, Amsterdam. It is particularly relevant for decision making on sea-level rise and climate change, and for exploring their impacts and governance, which reach far inland.' +
@@ -203,6 +191,6 @@ var BOUNDS = {
     'default': [[4.303, 52.595], [10.326, 55.897]],
     broad: [[3.879, 52.166], [10.326, 55.897]]
 };
-var CHAPTER_BOUNDS = { why: 'wadden', 'part-landscape': 'wsr', height: 'wsr', quality: 'wsr', 'part-lines': 'units', units: 'units', sea: 'sea',
+var CHAPTER_BOUNDS = { why: 'wadden', 'part-landscape': 'wsr', height: 'wsr', 'part-lines': 'units', units: 'units', sea: 'sea',
     'part-people': 'broad', why3: 'broad', narrow: 'narrow', 'default': 'default', broad: 'broad', compare: 'broad' };
 config.chapters.forEach(function (c) { if (CHAPTER_BOUNDS[c.id]) c.location = Object.assign({}, c.location, { bounds: BOUNDS[CHAPTER_BOUNDS[c.id]] }); });
